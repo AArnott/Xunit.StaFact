@@ -35,10 +35,10 @@
   </ItemGroup>
 
   <!--
-  The macOS-15 codesign reports "timestamps differ by N seconds - check your system clock" and
-  fails when it replaces a signature that already carries a timestamp mismatch. The mismatch is
-  baked into Microsoft's signature on libclrgc.dylib, so --timestamp=none and resetting file
-  modification times do not help. Removing the existing signatures first avoids the check.
+  The macOS-15 codesign reports that timestamps differ and tells you to check the system clock
+  when it replaces a signature that already carries a timestamp mismatch. The mismatch is
+  baked into Microsoft's signature on libclrgc.dylib. Passing timestamp=none and resetting
+  file modification times do not help. Removing the existing signatures first avoids the check.
   macOS 27 no longer fails this way.
   -->
   <Target Name="RemoveExistingSignaturesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
