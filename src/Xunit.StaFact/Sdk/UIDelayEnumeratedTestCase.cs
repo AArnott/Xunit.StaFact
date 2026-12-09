@@ -7,7 +7,7 @@ namespace Xunit.Sdk;
 
 public class UIDelayEnumeratedTestCase : XunitDelayEnumeratedTheoryTestCase, ISelfExecutingXunitTestCase
 {
-    private UISettingsAttribute settings = UISettingsAttribute.Default;
+    private UISettingsAttribute settings = UISettingsAttribute.CreateDefault();
     private UITestCase.SyncContextType synchronizationContextType;
 
     [EditorBrowsable(EditorBrowsableState.Never)]

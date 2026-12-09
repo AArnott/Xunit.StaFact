@@ -17,6 +17,12 @@ Theory variants of these attributes allow for parameterized testing. Check out t
     <PackageValidationBaselineVersion>3.0.13</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup>
+    <!-- .NET 8 and 9 are no longer shipped. Ignore those baseline assets so validation does not compare them to netstandard2.0. -->
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0" />
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0-windows7.0" />
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0-macos14.0" />
+  </ItemGroup>
+  <ItemGroup>
     <ExcludedCompileItems Include="@(Compile)" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetingWindows)'!='true'">

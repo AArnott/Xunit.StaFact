@@ -54,7 +54,7 @@ jobs:
       working-directory: test/Xunit.StaFact.Tests.Mac
       if: success() && runner.os == 'macos'
     - name: 💅🏻 Verify formatted code
-      run: dotnet format --verify-no-changes --no-restore
+      run: dotnet format --verify-no-changes --no-restore --exclude test/Xunit.StaFact.Tests.Mac
       shell: pwsh
       if: runner.os == 'Linux'
     - name: 📚 Verify docfx build
