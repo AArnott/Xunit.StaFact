@@ -1,11 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- The first TFM to be listed is the lucky one that determines which files show up in Solution Explorer. -->
-    <TargetFrameworks>net472;netstandard2.0;net8.0;net8.0-windows</TargetFrameworks>
-    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">$(TargetFrameworks);net8.0-windows10.0.17763.0</TargetFrameworks>
+    <TargetFrameworks>net472;netstandard2.0;net11.0;net10.0;net11.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">$(TargetFrameworks);net11.0-windows10.0.17763.0;net10.0-windows10.0.17763.0</TargetFrameworks>
     <!-- Exclude for Linux and Windows, which do not support building macOS projects
-         (see https://github.com/xamarin/xamarin-macios/issues/17287). -->
-    <TargetFrameworks Condition="$([MSBuild]::IsOsPlatform('OSX'))">$(TargetFrameworks);net9.0-macos15.0</TargetFrameworks>
+         (see https://github.com/xamarin/xamarin-macios/issues/17287).
+         MacOSTargetFrameworks defaults to net11.0-macos27.2 and net10.0-macos26.0.
+         Those packs require different Xcode releases, so CI builds one TFM per job. -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOsPlatform('OSX'))">$(TargetFrameworks);$(MacOSTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Xunit</RootNamespace>
 
     <Description>Run your xunit-based tests on an STA thread with the WPF Dispatcher, a WinForms or WinUI SynchronizationContext, or even a cross-platform generic UI thread emulation with a SynchronizationContext that keeps code running on a "main thread" for that test.
@@ -16,6 +18,16 @@ Theory variants of these attributes allow for parameterized testing. Check out t
     <PackageTags>STA xunit testing unit WPF WinForms WinUI testing</PackageTags>
     <PackageValidationBaselineVersion>3.0.13</PackageValidationBaselineVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="$(TargetFramework.Contains('macos'))">
+    <!-- Keep the minimum OS at 15.0, matching the previous net9.0-macos15.0 target. -->
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- .NET 8 and 9 are no longer shipped. Ignore those baseline assets so validation does not compare them to netstandard2.0. -->
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0" />
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0-windows7.0" />
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0-macos14.0" />
+  </ItemGroup>
   <ItemGroup>
     <ExcludedCompileItems Include="@(Compile)" />
   </ItemGroup>
@@ -34,7 +46,7 @@ Theory variants of these attributes allow for parameterized testing. Check out t
     <None Include="@(ExcludedCompileItems)" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Condition="'$(TargetFramework)'=='net8.0-windows10.0.17763.0'" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Condition="$(TargetFramework.Contains('-windows10.0.17763.0'))" />
     <PackageReference Include="xunit.v3.extensibility.core" />
   </ItemGroup>
 </Project>

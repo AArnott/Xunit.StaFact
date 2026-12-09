@@ -12,7 +12,7 @@ namespace Xunit.Sdk;
 [DebuggerDisplay(@"\{ class = {TestMethod.TestClass.Class.Name}, method = {TestMethod.Method.Name}, display = {DisplayName}, skip = {SkipReason} \}")]
 public class UITestCase : XunitTestCase, ISelfExecutingXunitTestCase
 {
-    private UISettingsAttribute settings = UISettingsAttribute.Default;
+    private UISettingsAttribute settings = UISettingsAttribute.CreateDefault();
     private SyncContextType synchronizationContextType;
 
     /// <summary>

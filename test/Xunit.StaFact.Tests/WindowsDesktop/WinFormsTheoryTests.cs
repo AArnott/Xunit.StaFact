@@ -6,11 +6,11 @@ using DesktopTheoryAttribute = Xunit.WinFormsTheoryAttribute;
 
 public class WinFormsTheoryTests
 {
-    public static IEnumerable<TheoryDataRow<string>> TraitDataRows =>
-    [
+    public static IEnumerable<TheoryDataRow<string>> TraitDataRows { get; } = new TheoryDataRow<string>[]
+    {
         new TheoryDataRow<string>("hello")
             .WithTrait("rowid", "properties"),
-    ];
+    };
 
     [DesktopTheory]
     [InlineData(0)]

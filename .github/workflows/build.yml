@@ -16,16 +16,29 @@ env:
 
 jobs:
   build:
-    name: 🏭 Build
+    name: 🏭 Build (${{ matrix.os }})
 
     runs-on: ${{ matrix.os }}
+    env:
+      # Set before restore so the nuspec only declares the macOS TFM this job builds (avoids NU5128).
+      # Empty on Linux and Windows, where the default of both macOS TFMs applies.
+      MacOSTargetFrameworks: ${{ matrix.macos_tfms }}
     strategy:
       fail-fast: false
       matrix:
-        os:
-        - ubuntu-26.04
-        - macOS-15
-        - windows-2025
+        include:
+        - os: ubuntu-26.04
+        - os: windows-2025
+        # net10.0-macos26.0 accepts only Xcode 26.0. The macOS-15 image includes Xcode 26.0.1;
+        # Xcode_26.0.app is only a symlink, and xcodebuild cannot locate MacOSX.sdk through it.
+        - os: macOS-15
+          developer_dir: /Applications/Xcode_26.0.1.app/Contents/Developer
+          macos_tfms: net10.0-macos26.0
+        # net11.0-macos27.2 accepts only Xcode 27.2, which ships on the xcode-27 image.
+        - os: xcode-27
+          developer_dir: /Applications/Xcode_27.2.app/Contents/Developer
+          macos_tfms: net11.0-macos27.2
+          artifact_suffix: -xcode27
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,20 +54,33 @@ jobs:
           mono --version
         }
       shell: pwsh
+    - name: 🍎 Select Xcode for the macOS workload
+      if: matrix.developer_dir
+      shell: pwsh
+      run: |
+        # Resolve symlinks. xcodebuild cannot locate MacOSX.sdk when DEVELOPER_DIR
+        # points at the Xcode_26.0.app symlink instead of Xcode_26.0.1.app.
+        $developerDir = (Resolve-Path -LiteralPath '${{ matrix.developer_dir }}').ProviderPath
+        Write-Host "Using Xcode at $developerDir"
+        sudo xcode-select -s $developerDir
+        sudo xcodebuild -runFirstLaunch
+        "DEVELOPER_DIR=$developerDir" >> $env:GITHUB_ENV
+        xcodebuild -version
+        xcrun --sdk macosx --show-sdk-path
     - name: ⚙️ Set pipeline variables based on source
       run: tools/variables/_define.ps1
       shell: pwsh
     - name: 🛠 build
-      run: dotnet build tools/dirs.proj -t:build,pack,publish --no-restore -c ${{ env.BUILDCONFIGURATION }} -warnAsError -warnNotAsError:NU1901,NU1902,NU1903,NU1904 /bl:"${{ runner.temp }}/_artifacts/build_logs/build.binlog"
+      run: dotnet build tools/dirs.proj -t:build,pack,publish --no-restore -c ${{ env.BUILDCONFIGURATION }} -warnAsError -warnNotAsError:NU1901,NU1902,NU1903,NU1904 -p:MacOSTargetFrameworks="${{ matrix.macos_tfms }}" /bl:"${{ runner.temp }}/_artifacts/build_logs/build.binlog"
     - name: 🧪 test
       run: tools/dotnet-test-cloud.ps1 -Configuration ${{ env.BUILDCONFIGURATION }} -Agent ${{ runner.os }}
       shell: pwsh
     - name: 🧪 mac-specific test
-      run: dotnet build -c ${{ env.BUILDCONFIGURATION }} -t:Test -p:BuildProjectReferences=false -p:TestLogs="${{ runner.temp }}/_artifacts/test_logs/" -bl:"${{ runner.temp }}/_artifacts/build_logs/macos-test.binlog"
+      run: dotnet build -c ${{ env.BUILDCONFIGURATION }} -t:Test -p:BuildProjectReferences=false -p:MacOSTargetFrameworks="${{ matrix.macos_tfms }}" -p:TestLogs="${{ runner.temp }}/_artifacts/test_logs/" -bl:"${{ runner.temp }}/_artifacts/build_logs/macos-test.binlog"
       working-directory: test/Xunit.StaFact.Tests.Mac
-      if: success() && runner.os == 'macos'
+      if: success() && matrix.macos_tfms
     - name: 💅🏻 Verify formatted code
-      run: dotnet format --verify-no-changes --no-restore
+      run: dotnet format --verify-no-changes --no-restore --exclude test/Xunit.StaFact.Tests.Mac
       shell: pwsh
       if: runner.os == 'Linux'
     - name: 📚 Verify docfx build
@@ -66,6 +92,8 @@ jobs:
     - name: 📢 Publish artifacts
       uses: ./.github/actions/publish-artifacts
       if: cancelled() == false
+      with:
+        artifact_suffix: ${{ matrix.artifact_suffix }}
     - name: 📢 Publish code coverage results to codecov.io
       run: |
         if ('${{ secrets.CODECOV_TOKEN }}') {
@@ -80,4 +108,4 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: 🔗 Markup Link Checker (mlc)
-      uses: becheran/mlc@d791bd6ae91ea883f02172e21f453ba8da45dfcd # v1.3.0
+      uses: becheran/mlc@b74268b49f87c6aaf6ee8d4c6a48d9250cb95b01 # v2.0.0

@@ -1,12 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0-macos15.0</TargetFramework>
+    <TargetFrameworks>$(MacOSTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- Ad-hoc signing. A secure timestamp makes codesign reject libclrgc.dylib when the runner clock and the signature timestamp disagree. -->
+    <CodesignExtraArgs>--timestamp=none</CodesignExtraArgs>
     <HasUnitTests>true</HasUnitTests>
     <HostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</HostArchitecture>
     <HostArchitecture>$(HostArchitecture.ToLower())</HostArchitecture>
-    <PartialTargetPath>$(RepoRootPath)\bin\Xunit.StaFact.Tests.Mac\$(Configuration)\$(TargetFramework)\osx-$(HostArchitecture)</PartialTargetPath>
+    <!-- The outer multi-targeting build has no TargetFramework, so fall back to the single macOS TFM CI selects. -->
+    <MacTestTargetFramework>$(TargetFramework)</MacTestTargetFramework>
+    <MacTestTargetFramework Condition="'$(MacTestTargetFramework)' == '' and !$(MacOSTargetFrameworks.Contains(';'))">$(MacOSTargetFrameworks)</MacTestTargetFramework>
+    <PartialTargetPath>$(RepoRootPath)\bin\Xunit.StaFact.Tests.Mac\$(Configuration)\$(MacTestTargetFramework)\osx-$(HostArchitecture)</PartialTargetPath>
     <TargetPath>$(PartialTargetPath)\Xunit.StaFact.Tests.Mac.dll</TargetPath>
 
     <!-- We define our own entry point, so don't let xUnit generate one for us. -->
@@ -28,6 +33,17 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xunit.StaFact\Xunit.StaFact.csproj" />
   </ItemGroup>
+
+  <!--
+  The macOS-15 codesign reports that timestamps differ and tells you to check the system clock
+  when it replaces a signature that already carries a timestamp mismatch. The mismatch is
+  baked into Microsoft's signature on libclrgc.dylib. Passing timestamp=none and resetting
+  file modification times do not help. Removing the existing signatures first avoids the check.
+  macOS 27 no longer fails this way.
+  -->
+  <Target Name="RemoveExistingSignaturesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type f -exec codesign --remove-signature {} + ; find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type d -name '*.app' -exec codesign --remove-signature {} +" Condition="Exists('$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)')" IgnoreExitCode="true" />
+  </Target>
 
   <!-- Prevent extraneous warnings, see https://github.com/xamarin/xamarin-macios/issues/15897 -->
   <Target Name="_SetPublishFolderTypeNoneOnDocFileItems" BeforeTargets="_ComputePublishLocation">

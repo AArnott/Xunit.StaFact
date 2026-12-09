@@ -147,7 +147,7 @@ internal static class Utilities
     private static UISettingsAttribute GetSettings(IXunitTestMethod testMethod)
     {
         // Initialize with defaults.
-        UISettingsAttribute settings = UISettingsAttribute.Default;
+        UISettingsAttribute settings = UISettingsAttribute.CreateDefault();
 
         // Enumerate through each attribute (each progressively overriding the previous) and apply any explicitly set values to the attribute we'll return.
         foreach (UISettingsAttribute settingsAttribute in GetSettingsAttributes(testMethod))
@@ -170,7 +170,7 @@ internal static class Utilities
     {
         if (settings.Cultures is null)
         {
-            return [createTestCase(null)];
+            return (IXunitTestCase[])[createTestCase(null)];
         }
 
         string[] cultures = settings.Cultures;

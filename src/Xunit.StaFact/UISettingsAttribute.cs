@@ -27,8 +27,6 @@ public sealed class UISettingsAttribute : Attribute
     /// </value>
     public int MaxAttempts { get; set; }
 
-    internal static UISettingsAttribute Default => new() { MaxAttempts = 1 };
-
     /// <summary>
     /// Gets or sets the culture selected for one discovered test case.
     /// </summary>
@@ -36,6 +34,15 @@ public sealed class UISettingsAttribute : Attribute
     /// This value is populated from <see cref="Cultures"/> during discovery and is serialized with the test case.
     /// </remarks>
     internal string? Culture { get; set; }
+
+    /// <summary>
+    /// Creates a settings instance with the ultimate default values.
+    /// </summary>
+    /// <returns>A new settings instance with <see cref="MaxAttempts"/> set to 1.</returns>
+    /// <remarks>
+    /// This is a factory rather than a cached singleton because callers mutate the returned instance.
+    /// </remarks>
+    internal static UISettingsAttribute CreateDefault() => new() { MaxAttempts = 1 };
 
     /// <summary>
     /// Applies traits to a test case based on the settings in this attribute.

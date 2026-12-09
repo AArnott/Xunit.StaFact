@@ -16,11 +16,11 @@ public class UITheoryTests : IDisposable, IAsyncLifetime
         Assert.NotNull(this.ctorSyncContext);
     }
 
-    public static IEnumerable<TheoryDataRow<string>> TraitDataRows =>
-    [
+    public static IEnumerable<TheoryDataRow<string>> TraitDataRows { get; } = new TheoryDataRow<string>[]
+    {
         new TheoryDataRow<string>("hello")
             .WithTrait("rowid", "properties"),
-    ];
+    };
 
     public void Dispose()
     {

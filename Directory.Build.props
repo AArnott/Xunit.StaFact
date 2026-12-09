@@ -15,6 +15,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <TargetingWindows Condition=" '$(TargetFramework)' == 'net472' or $(TargetFramework.Contains('-windows')) ">true</TargetingWindows>
     <TargetingMacos Condition="$(TargetFramework.Contains('macos'))">true</TargetingMacos>
+    <!-- Platform versions are the installed Apple bindings packs, not the minimum OS.
+         net10.0-macos26.0 requires Xcode 26.0. net11.0-macos27.2 requires Xcode 27.2.
+         CI passes a single value so each runner uses the Xcode that pack accepts. -->
+    <MacOSTargetFrameworks Condition="'$(MacOSTargetFrameworks)' == ''">net11.0-macos27.2;net10.0-macos26.0</MacOSTargetFrameworks>
     <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
 
     <!-- https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview -->
@@ -53,7 +57,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <LangVersion Condition="'$(MSBuildProjectExtension)'=='.csproj'">14</LangVersion>
+    <LangVersion Condition="'$(MSBuildProjectExtension)'=='.csproj'">15</LangVersion>
     <LangVersion Condition="'$(MSBuildProjectExtension)'=='.vbproj'">16.9</LangVersion>
   </PropertyGroup>
 
