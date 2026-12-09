@@ -39,9 +39,10 @@
   when it replaces a signature that already carries a timestamp mismatch. The mismatch is
   baked into Microsoft's signature on libclrgc.dylib. Passing timestamp=none and resetting
   file modification times do not help. Removing the existing signatures first avoids the check.
-  macOS 27 no longer fails this way.
+  Only do this for macos26. On macos27 the same strip leaves nested dylibs unsigned, and
+  the test host aborts because libSystem.Globalization.Native.dylib has no signature.
   -->
-  <Target Name="RemoveExistingSignaturesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
+  <Target Name="RemoveExistingSignaturesBeforeCodesign" BeforeTargets="_CodesignAppBundle" Condition="$(TargetFramework.Contains('-macos26'))">
     <Exec Command="find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type f -exec codesign --remove-signature {} + ; find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type d -name '*.app' -exec codesign --remove-signature {} +" Condition="Exists('$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)')" IgnoreExitCode="true" />
   </Target>
 
