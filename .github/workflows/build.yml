@@ -29,9 +29,10 @@ jobs:
         include:
         - os: ubuntu-26.04
         - os: windows-2025
-        # net10.0-macos26.0 accepts only Xcode 26.0. The macOS-15 image includes it, but xcode-select defaults to Xcode 16.4.
+        # net10.0-macos26.0 accepts only Xcode 26.0. The macOS-15 image includes Xcode 26.0.1;
+        # Xcode_26.0.app is only a symlink, and xcodebuild cannot locate MacOSX.sdk through it.
         - os: macOS-15
-          developer_dir: /Applications/Xcode_26.0.app/Contents/Developer
+          developer_dir: /Applications/Xcode_26.0.1.app/Contents/Developer
           macos_tfms: net10.0-macos26.0
         # net11.0-macos27.2 accepts only Xcode 27.2, which ships on the xcode-27 image.
         - os: xcode-27
@@ -56,11 +57,16 @@ jobs:
     - name: 🍎 Select Xcode for the macOS workload
       if: matrix.developer_dir
       shell: pwsh
-      env:
-        DEVELOPER_DIR: ${{ matrix.developer_dir }}
       run: |
-        "DEVELOPER_DIR=$env:DEVELOPER_DIR" >> $env:GITHUB_ENV
+        # Resolve symlinks. xcodebuild cannot locate MacOSX.sdk when DEVELOPER_DIR
+        # points at the Xcode_26.0.app symlink instead of Xcode_26.0.1.app.
+        $developerDir = (Resolve-Path -LiteralPath '${{ matrix.developer_dir }}').ProviderPath
+        Write-Host "Using Xcode at $developerDir"
+        sudo xcode-select -s $developerDir
+        sudo xcodebuild -runFirstLaunch
+        "DEVELOPER_DIR=$developerDir" >> $env:GITHUB_ENV
         xcodebuild -version
+        xcrun --sdk macosx --show-sdk-path
     - name: ⚙️ Set pipeline variables based on source
       run: tools/variables/_define.ps1
       shell: pwsh
