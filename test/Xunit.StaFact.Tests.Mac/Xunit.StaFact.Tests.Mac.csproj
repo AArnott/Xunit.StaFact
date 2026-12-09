@@ -3,6 +3,8 @@
     <TargetFrameworks>$(MacOSTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- Ad-hoc signing. A secure timestamp makes codesign reject libclrgc.dylib when the runner clock and the signature timestamp disagree. -->
+    <CodesignExtraArgs>--timestamp=none</CodesignExtraArgs>
     <HasUnitTests>true</HasUnitTests>
     <HostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</HostArchitecture>
     <HostArchitecture>$(HostArchitecture.ToLower())</HostArchitecture>
