@@ -6,7 +6,10 @@
     <HasUnitTests>true</HasUnitTests>
     <HostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</HostArchitecture>
     <HostArchitecture>$(HostArchitecture.ToLower())</HostArchitecture>
-    <PartialTargetPath>$(RepoRootPath)\bin\Xunit.StaFact.Tests.Mac\$(Configuration)\$(TargetFramework)\osx-$(HostArchitecture)</PartialTargetPath>
+    <!-- The outer multi-targeting build has no TargetFramework, so fall back to the single macOS TFM CI selects. -->
+    <MacTestTargetFramework>$(TargetFramework)</MacTestTargetFramework>
+    <MacTestTargetFramework Condition="'$(MacTestTargetFramework)' == '' and !$(MacOSTargetFrameworks.Contains(';'))">$(MacOSTargetFrameworks)</MacTestTargetFramework>
+    <PartialTargetPath>$(RepoRootPath)\bin\Xunit.StaFact.Tests.Mac\$(Configuration)\$(MacTestTargetFramework)\osx-$(HostArchitecture)</PartialTargetPath>
     <TargetPath>$(PartialTargetPath)\Xunit.StaFact.Tests.Mac.dll</TargetPath>
 
     <!-- We define our own entry point, so don't let xUnit generate one for us. -->
