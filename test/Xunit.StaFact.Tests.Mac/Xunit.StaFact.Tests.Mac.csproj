@@ -34,6 +34,15 @@
     <ProjectReference Include="..\..\src\Xunit.StaFact\Xunit.StaFact.csproj" />
   </ItemGroup>
 
+  <!--
+  codesign refuses a file whose modification time is more than about 3 minutes ahead of the
+  clock ("timestamps differ by N seconds"). The macOS-15 runner clock can lag the timestamps
+  baked into libclrgc.dylib, so reset the bundle's modification times just before signing.
+  -->
+  <Target Name="ResetBundleModificationTimesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -exec touch {} +" Condition="Exists('$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)')" />
+  </Target>
+
   <!-- Prevent extraneous warnings, see https://github.com/xamarin/xamarin-macios/issues/15897 -->
   <Target Name="_SetPublishFolderTypeNoneOnDocFileItems" BeforeTargets="_ComputePublishLocation">
     <ItemGroup>
