@@ -35,12 +35,14 @@
   </ItemGroup>
 
   <!--
-  codesign refuses a file whose modification time is more than about 3 minutes ahead of the
-  clock ("timestamps differ by N seconds"). The macOS-15 runner clock can lag the timestamps
-  baked into libclrgc.dylib, so reset the bundle's modification times just before signing.
+  The macOS-15 codesign reports "timestamps differ by N seconds - check your system clock" and
+  fails when it replaces a signature that already carries a timestamp mismatch. The mismatch is
+  baked into Microsoft's signature on libclrgc.dylib, so --timestamp=none and resetting file
+  modification times do not help. Removing the existing signatures first avoids the check.
+  macOS 27 no longer fails this way.
   -->
-  <Target Name="ResetBundleModificationTimesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
-    <Exec Command="find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -exec touch {} +" Condition="Exists('$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)')" />
+  <Target Name="RemoveExistingSignaturesBeforeCodesign" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type f -exec codesign --remove-signature {} + ; find &quot;$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)&quot; -type d -name '*.app' -exec codesign --remove-signature {} +" Condition="Exists('$(RepoRootPath)bin/Xunit.StaFact.Tests.Mac/$(Configuration)')" IgnoreExitCode="true" />
   </Target>
 
   <!-- Prevent extraneous warnings, see https://github.com/xamarin/xamarin-macios/issues/15897 -->
