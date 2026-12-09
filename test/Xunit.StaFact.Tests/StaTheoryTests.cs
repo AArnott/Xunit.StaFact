@@ -12,7 +12,7 @@ public partial class StaTheoryTests
         new object[] { 3, 4 },
     };
 
-    public static IEnumerable<TheoryDataRow<string>> TraitDataRows => new TheoryDataRow<string>[]
+    public static IEnumerable<TheoryDataRow<string>> TraitDataRows { get; } = new TheoryDataRow<string>[]
     {
         new TheoryDataRow<string>("hello")
             .WithTrait("rowid", "properties"),
