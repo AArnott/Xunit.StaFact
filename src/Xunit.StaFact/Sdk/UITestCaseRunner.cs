@@ -55,7 +55,7 @@ public class UITestCaseRunner : XunitTestCaseRunnerBase<UITestCaseRunnerContext,
                 return XunitRunnerHelper.SkipTestCases(
                     messageBus,
                     cancellationTokenSource,
-                    [testCase],
+                    (ITestCase[])[testCase],
                     ex.Message.Substring(DynamicSkipToken.Value.Length),
                     sendTestCaseMessages: false);
             }
@@ -64,7 +64,7 @@ public class UITestCaseRunner : XunitTestCaseRunnerBase<UITestCaseRunnerContext,
                 return XunitRunnerHelper.FailTestCases(
                     messageBus,
                     cancellationTokenSource,
-                    [testCase],
+                    (ITestCase[])[testCase],
                     ex,
                     sendTestCaseMessages: false);
             }

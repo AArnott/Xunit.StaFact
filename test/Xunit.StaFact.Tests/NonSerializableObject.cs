@@ -5,9 +5,9 @@ using System.Diagnostics;
 
 public class NonSerializableObject
 {
-    public static object[][] Data => new object[][] { new object[] { new NonSerializableObject() } };
-
     public int ProcessId { get; } = Process.GetCurrentProcess().Id;
 
     public int ThreadId { get; } = Environment.CurrentManagedThreadId;
+
+    public static object[][] Data() => new object[][] { new object[] { new NonSerializableObject() } };
 }

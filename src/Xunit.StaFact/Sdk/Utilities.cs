@@ -170,7 +170,7 @@ internal static class Utilities
     {
         if (settings.Cultures is null)
         {
-            return [createTestCase(null)];
+            return (IXunitTestCase[])[createTestCase(null)];
         }
 
         string[] cultures = settings.Cultures;

@@ -6,17 +6,17 @@ using DesktopTheoryAttribute = Xunit.StaTheoryAttribute;
 
 public partial class StaTheoryTests
 {
-    public static object[][] MemberDataSource => new object[][]
+    public static object[][] MemberDataSource { get; } = new object[][]
     {
         new object[] { 1, 2 },
         new object[] { 3, 4 },
     };
 
-    public static IEnumerable<TheoryDataRow<string>> TraitDataRows =>
-    [
+    public static IEnumerable<TheoryDataRow<string>> TraitDataRows => new TheoryDataRow<string>[]
+    {
         new TheoryDataRow<string>("hello")
             .WithTrait("rowid", "properties"),
-    ];
+    };
 
     [DesktopTheory]
     [InlineData(0)]
