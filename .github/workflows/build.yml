@@ -19,6 +19,10 @@ jobs:
     name: 🏭 Build (${{ matrix.os }})
 
     runs-on: ${{ matrix.os }}
+    env:
+      # Set before restore so the nuspec only declares the macOS TFM this job builds (avoids NU5128).
+      # Empty on Linux and Windows, where the default of both macOS TFMs applies.
+      MacOSTargetFrameworks: ${{ matrix.macos_tfms }}
     strategy:
       fail-fast: false
       matrix:
